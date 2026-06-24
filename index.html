@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle - Simulação UI</title>
+    <style>
+        :root {
+            --bg-main: #0b0c10;
+            --bg-panel: #1f2833;
+            --text-main: #c5c6c7;
+            --accent: #45f3ff;
+            --accent-dark: #0b8494;
+            --danger: #ff4757;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Container do Menu */
+        .menu-container {
+            background: var(--bg-panel);
+            width: 360px;
+            border-radius: 12px;
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 20px rgba(69, 243, 255, 0.2);
+            overflow: hidden;
+        }
+
+        .menu-header {
+            background: linear-gradient(90deg, var(--accent-dark), var(--bg-panel));
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #fff;
+            border-bottom: 1px solid rgba(69, 243, 255, 0.3);
+        }
+
+        .menu-section {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        /* Elementos de Controle */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .switch-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 0;
+        }
+
+        .checkbox-custom {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+        }
+
+        /* Sliders / Reguladores */
+        .range-container {
+            margin-top: 8px;
+        }
+
+        .range-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            background: #111;
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        /* Submenu ESP */
+        .esp-dropdown {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 5px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .esp-dropdown.active {
+            display: flex;
+        }
+
+        /* Tela de Simulação de FOV (Lado Direito) */
+        .preview-container {
+            width: 400px;
+            height: 400px;
+            background: #000;
+            border: 2px dashed #333;
+            border-radius: 12px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .preview-title {
+            position: absolute;
+            top: 10px;
+            font-size: 0.75rem;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        /* Alvo fictício */
+        .dummy-target {
+            width: 40px;
+            height: 70px;
+            background: #333;
+            border-radius: 4px;
+            position: relative;
+        }
+        .dummy-head {
+            width: 20px;
+            height: 20px;
+            background: #555;
+            border-radius: 50%;
+            position: absolute;
+            top: -25px;
+            left: 10px;
+        }
+
+        /* Círculo do FOV */
+        .fov-circle {
+            position: absolute;
+            border: 1px solid var(--danger);
+            border-radius: 50%;
+            pointer-events: none;
+            display: none;
+            box-shadow: inset 0 0 10px rgba(255, 71, 87, 0.1), 0 0 10px rgba(255, 71, 87, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menu-container">
+        <div class="menu-header">PROJECT OMNI // UI SIMULATOR</div>
+        
+        <div class="menu-section">
+            <div class="section-title">Aimbot Settings</div>
+            <div class="control-group">
+                <label class="switch-label">
+                    <span>Aimbot Cabeça</span>
+                    <input type="checkbox" class="checkbox-custom" id="aimCabeca">
+                </label>
+                <label class="switch-label">
+                    <span>Aimbot Pescoço</span>
+                    <input type="checkbox" class="checkbox-custom" id="aimPescoco">
+                </label>
+                <label class="switch-label">
+                    <span>Aimbot Corpo</span>
+                    <input type="checkbox" class="checkbox-custom" id="aimCorpo">
+                </label>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <label class="switch-label" style="font-weight: bold; color: var(--accent);" id="espMasterLabel">
+                <span>OPÇÕES ESP [Clique para expandir]</span>
+                <input type="checkbox" class="checkbox-custom" id="espMaster">
+            </label>
+            
+            <div class="esp-dropdown" id="espMenu">
+                <label class="switch-label"><span>ESP Linha</span><input type="checkbox" class="checkbox-custom"></label>
+                <label class="switch-label"><span>ESP Caixa</span><input type="checkbox" class="checkbox-custom"></label>
+                <label class="switch-label"><span>ESP Arma</span><input type="checkbox" class="checkbox-custom"></label>
+                <label class="switch-label"><span>ESP Regular</span><input type="checkbox" class="checkbox-custom"></label>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <div class="section-title">Ajustes Avançados</div>
+            
+            <div class="range-container">
+                <div class="range-info">
+                    <span>Ativar/Ajustar FOV</span>
+                    <span id="fovVal">100px</span>
+                </div>
+                <input type="range" id="fovSlider" min="10" max="300" value="100">
+            </div>
+
+            <div class="range-container" style="margin-top: 15px;">
+                <div class="range-info">
+                    <span>Calibrador de Sensibilidade</span>
+                    <span id="calibVal">1.0x</span>
+                </div>
+                <input type="range" id="calibSlider" min="1" max="50" value="10">
+            </div>
+        </div>
+    </div>
+
+    <div class="preview-container">
+        <div class="preview-title">Área de Teste (Simulação de Tela)</div>
+        <div class="dummy-target">
+            <div class="dummy-head"></div>
+        </div>
+        <div class="fov-circle" id="fovVisual"></div>
+    </div>
+
+    <script>
+        // Lógica de Expansão do Menu ESP
+        const espMaster = document.getElementById('espMaster');
+        const espMenu = document.getElementById('espMenu');
+
+        espMaster.addEventListener('change', () => {
+            if(espMaster.checked) {
+                espMenu.classList.add('active');
+            } else {
+                espMenu.classList.remove('active');
+            }
+        });
+
+        // Lógica do Simulador Visual de FOV
+        const fovSlider = document.getElementById('fovSlider');
+        const fovVal = document.getElementById('fovVal');
+        const fovVisual = document.getElementById('fovVisual');
+
+        function atualizarFov() {
+            const tamanho = fovSlider.value;
+            fovVal.textContent = tamanho + 'px';
+            
+            // Atualiza o tamanho físico do elemento na caixa de simulação
+            fovVisual.style.width = tamanho + 'px';
+            fovVisual.style.height = tamanho + 'px';
+            fovVisual.style.display = 'block';
+        }
+
+        fovSlider.addEventListener('input', atualizarFov);
+
+        // Inicializa o FOV oculto até interagir (ou pode deixar visível por padrão)
+        atualizarFov();
+
+        // Lógica do Calibrador
+        const calibSlider = document.getElementById('calibSlider');
+        const calibVal = document.getElementById('calibVal');
+
+        calibSlider.addEventListener('input', () => {
+            const val = (calibSlider.value / 10).toFixed(1);
+            calibVal.textContent = val + 'x';
+        });
+
+        // Mutuamente exclusivo básico para Alvos do Aim (opcional, apenas para lógica UI)
+        const checkBoxesAim = [document.getElementById('aimCabeca'), document.getElementById('aimPescoco'), document.getElementById('aimCorpo')];
+        checkBoxesAim.forEach(item => {
+            item.addEventListener('change', () => {
+                if(item.checked) {
+                    checkBoxesAim.forEach(other => { if(other !== item) other.checked = false; });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
